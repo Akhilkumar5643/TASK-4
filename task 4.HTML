@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f2f2f2;
+    }
+    h2 {
+      text-align: center;
+    }
+    .task-input {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+      gap: 10px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+    }
+    input[type="text"] {
+      width: 250px;
+    }
+    input[type="datetime-local"] {
+      font-size: 14px;
+    }
+    .task-list {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .task {
+      background: white;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+    }
+    .task.completed .task-name {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .task-details {
+      flex-grow: 1;
+      margin-left: 10px;
+    }
+    .task-time {
+      font-size: 12px;
+      color: #555;
+    }
+    .buttons button {
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📝 My To-Do List</h2>
+
+  <div class="task-input">
+    <input type="text" id="taskName" placeholder="Enter a new task">
+    <input type="datetime-local" id="taskDateTime">
+    <button onclick="addTask()">Add Task</button>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+
+  <script>
+    let tasks = [];
+
+    function renderTasks() {
+      const taskList = document.getElementById('taskList');
+      taskList.innerHTML = '';
+
+      tasks.forEach((task, index) => {
+        const taskDiv = document.createElement('div');
+        taskDiv.className = 'task' + (task.completed ? ' completed' : '');
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.onclick = () => toggleComplete(index);
+
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'task-details';
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'task-name';
+        nameDiv.innerText = task.name;
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'task-time';
+        timeDiv.innerText = task.datetime ? '📅 ' + new Date(task.datetime).toLocaleString() : '';
+        detailsDiv.appendChild(nameDiv);
+        detailsDiv.appendChild(timeDiv);
+
+        const buttonsDiv = document.createElement('div');
+        buttonsDiv.className = 'buttons';
+
+        const editBtn = document.createElement('button');
+        editBtn.innerText = 'Edit';
+        editBtn.onclick = () => editTask(index);
+
+        const delBtn = document.createElement('button');
+        delBtn.innerText = 'Delete';
+        delBtn.onclick = () => deleteTask(index);
+
+        buttonsDiv.appendChild(editBtn);
+        buttonsDiv.appendChild(delBtn);
+
+        taskDiv.appendChild(checkbox);
+        taskDiv.appendChild(detailsDiv);
+        taskDiv.appendChild(buttonsDiv);
+
+        taskList.appendChild(taskDiv);
+      });
+    }
+
+    function addTask() {
+      const name = document.getElementById('taskName').value.trim();
+      const datetime = document.getElementById('taskDateTime').value;
+
+      if (name === '') {
+        alert('Please enter a task name.');
+        return;
+      }
+
+      tasks.push({ name, datetime, completed: false });
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskDateTime').value = '';
+      renderTasks();
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      if (confirm('Delete this task?')) {
+        tasks.splice(index, 1);
+        renderTasks();
+      }
+    }
+
+    function editTask(index) {
+      const newName = prompt('Edit task name:', tasks[index].name);
+      const newDateTime = prompt('Edit date & time (yyyy-mm-ddThh:mm):', tasks[index].datetime);
+
+      if (newName !== null && newName.trim() !== '') {
+        tasks[index].name = newName.trim();
+      }
+
+      if (newDateTime !== null) {
+        tasks[index].datetime = newDateTime;
+      }
+
+      renderTasks();
+    }
+  </script>
+
+</body>
+</html>
